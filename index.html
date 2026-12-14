@@ -266,6 +266,19 @@ async function buildWorld() {
     scene.add(rock);
   }
   ground = disc;
+  let gGround = null;
+  try { gGround = await loadGLB('./assets/models/ground.glb'); } catch (e) { gGround = null; }
+  if (gGround) {
+    const gm = prep(gGround, 1.2);
+    const gb2 = new THREE.Box3().setFromObject(gm);
+    const gs = gb2.getSize(new THREE.Vector3());
+    const k = (AR * 2.1) / Math.max(gs.x, gs.z, 0.001);
+    gm.scale.multiplyScalar(k);
+    gm.position.y = 0;
+    scene.add(gm);
+    disc.visible = false;
+    rim.visible = false;
+  }
 
   if (gObelisk) {
     obelisk = prep(gObelisk, 4.2);
@@ -313,6 +326,14 @@ function spawnMonster() {
   g.position.copy(m.pos);
   scene.add(g);
   monsters.push(m);
+}
+
+function setFlash(m, on) {
+  if (m.flash === on) return;
+  m.flash = on;
+  m.g.traverse((o) => {
+    if (o.isMesh && o.material && o.material.emissive) o.material.emissive.setHex(on ? 0x7a1f10 : 0x000000);
+  });
 }
 
 /* ---------- HUD ---------- */
@@ -449,6 +470,9 @@ function tick() {
     if (rr > lim) { hero.pos.x *= lim / rr; hero.pos.z *= lim / rr; }
     hero.g.position.set(hero.pos.x, Math.abs(Math.sin(hero.bob)) * 0.07, hero.pos.z);
     hero.g.rotation.y = hero.facing;
+    const wantLean = input.on ? 0.14 : 0;
+    hero.lean = (hero.lean || 0) + (wantLean - (hero.lean || 0)) * Math.min(1, dt * 8);
+    hero.g.rotation.x = hero.lean;
     if (hero.swing > 0) {
       hero.swing -= dt;
       const k = Math.max(0, hero.swing) / 0.42;
@@ -510,8 +534,8 @@ function tick() {
           m.pos.x += (dx / d) * push; m.pos.z += (dz / d) * push;
         }
       }
-      if (m.hit > 0) { m.hit -= dt; m.g.scale.setScalar(1 + m.hit * 1.1); }
-      else m.g.scale.setScalar(1);
+      if (m.hit > 0) { m.hit -= dt; m.g.scale.setScalar(1 + m.hit * 1.1); setFlash(m, true); }
+      else { m.g.scale.setScalar(1); setFlash(m, false); }
       m.g.position.set(m.pos.x, Math.abs(Math.sin(m.wob)) * 0.09, m.pos.z);
     }
   }
