@@ -273,12 +273,10 @@ async function buildWorld() {
     const gm = prep(gGround, 1.2);
     const gb2 = new THREE.Box3().setFromObject(gm);
     const gs = gb2.getSize(new THREE.Vector3());
-    const k = (AR * 3.8) / Math.max(gs.x, gs.z, 0.001);
+    const k = (AR * 2.1) / Math.max(gs.x, gs.z, 0.001);
     gm.scale.multiplyScalar(k);
     gm.position.y = -0.06;
     scene.add(gm);
-    rim.visible = false;
-    decoRocks.forEach(r => { r.visible = false; });
   }
 
   if (gObelisk) {
