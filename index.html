@@ -274,10 +274,8 @@ async function buildWorld() {
     const gs = gb2.getSize(new THREE.Vector3());
     const k = (AR * 2.1) / Math.max(gs.x, gs.z, 0.001);
     gm.scale.multiplyScalar(k);
-    gm.position.y = 0;
+    gm.position.y = -0.06;
     scene.add(gm);
-    disc.visible = false;
-    rim.visible = false;
   }
 
   if (gObelisk) {
