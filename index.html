@@ -135,12 +135,13 @@ const camTarget = new THREE.Vector3(0, 1.4, 0);
 camera.position.set(0, 12, 14.5);
 camera.lookAt(camTarget);
 
-scene.add(new THREE.HemisphereLight(0x9fb2ff, 0x3a2a18, 0.85));
-const moon = new THREE.DirectionalLight(0xc9d8ff, 0.65);
+scene.add(new THREE.AmbientLight(0xffe6c0, 0.35));
+scene.add(new THREE.HemisphereLight(0xb9c8ff, 0x6a5232, 1.5));
+const moon = new THREE.DirectionalLight(0xd6e2ff, 1.1);
 moon.position.set(-8, 14, 7);
 scene.add(moon);
 
-const obeliskLight = new THREE.PointLight(0xffb257, 3.2, 22, 1.6);
+const obeliskLight = new THREE.PointLight(0xffb257, 4.2, 26, 1.4);
 obeliskLight.position.set(0, 3.4, 0);
 scene.add(obeliskLight);
 
@@ -245,7 +246,7 @@ async function buildWorld() {
   try { gObelisk = await loadGLB('./assets/models/obelisk.glb'); } catch (e) { gObelisk = null; }
 
   // أرضية الصحرا: قرص رملي بحرف حجري
-  const sandMat = new THREE.MeshStandardMaterial({ color: 0xc79b62, roughness: 1, metalness: 0 });
+  const sandMat = new THREE.MeshStandardMaterial({ color: 0xd2a86c, roughness: 1, metalness: 0 });
   const disc = new THREE.Mesh(new THREE.CircleGeometry(AR * 1.02, 44), sandMat);
   disc.rotation.x = -Math.PI / 2;
   disc.position.y = 0.001;
@@ -269,7 +270,7 @@ async function buildWorld() {
   if (gObelisk) {
     obelisk = prep(gObelisk, 4.2);
   } else {
-    const stone = new THREE.MeshStandardMaterial({ color: 0xd9b98a, roughness: 0.95, flatShading: true });
+    const stone = new THREE.MeshStandardMaterial({ color: 0xe6c894, roughness: 0.9, flatShading: true });
     const stone2 = new THREE.MeshStandardMaterial({ color: 0xb89468, roughness: 1, flatShading: true });
     obelisk = new THREE.Group();
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.52, 3.6, 4), stone);
@@ -283,11 +284,11 @@ async function buildWorld() {
   obelisk.position.set(0, 0, 0);
   scene.add(obelisk);
 
-  hero.g = prep(gHero, 1.85);
+  hero.g = prep(gHero, 2.25);
   hero.g.position.copy(hero.pos);
   scene.add(hero.g);
 
-  monsterProto = prep(gMonster, 1.75);
+  monsterProto = prep(gMonster, 1.5);
 }
 
 function spawnMonster() {
