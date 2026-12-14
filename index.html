@@ -257,13 +257,14 @@ async function buildWorld() {
   rim.position.y = 0.002;
   scene.add(rim);
   const rockMat = new THREE.MeshStandardMaterial({ color: 0x6f5232, roughness: 1, flatShading: true });
+  const decoRocks = [];
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2 + 0.3;
     const r = AR * 1.12;
     const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42 + Math.random() * 0.3, 0), rockMat);
     rock.position.set(Math.cos(a) * r, 0.1, Math.sin(a) * r);
     rock.rotation.set(Math.random(), Math.random(), Math.random());
-    scene.add(rock);
+    scene.add(rock); decoRocks.push(rock);
   }
   ground = disc;
   let gGround = null;
@@ -272,10 +273,12 @@ async function buildWorld() {
     const gm = prep(gGround, 1.2);
     const gb2 = new THREE.Box3().setFromObject(gm);
     const gs = gb2.getSize(new THREE.Vector3());
-    const k = (AR * 2.1) / Math.max(gs.x, gs.z, 0.001);
+    const k = (AR * 3.8) / Math.max(gs.x, gs.z, 0.001);
     gm.scale.multiplyScalar(k);
     gm.position.y = -0.06;
     scene.add(gm);
+    rim.visible = false;
+    decoRocks.forEach(r => { r.visible = false; });
   }
 
   if (gObelisk) {
