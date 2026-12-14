@@ -179,11 +179,11 @@ function loadGLB(url) {
 
 /* ---------- game state ---------- */
 const WAVES = [
-  { count: 4,  hp: 55,  speed: 1.45 },
-  { count: 6,  hp: 70,  speed: 1.6 },
-  { count: 8,  hp: 85,  speed: 1.8 },
-  { count: 10, hp: 100, speed: 1.95 },
-  { count: 12, hp: 120, speed: 2.1 }
+  { count: 3,  hp: 45,  speed: 1.15 },
+  { count: 5,  hp: 60,  speed: 1.35 },
+  { count: 7,  hp: 78,  speed: 1.55 },
+  { count: 9,  hp: 95,  speed: 1.75 },
+  { count: 11, hp: 110, speed: 1.95 }
 ];
 const S = {
   phase: 'loading',
@@ -518,7 +518,7 @@ function tick() {
         m.wob += dt * 8;
         m.g.rotation.y = Math.atan2(nx, nz);
       } else {
-        S.hp -= 7 * dt;
+        S.hp -= 4.5 * dt;
         m.wob += dt * 14;
         if (S.hp <= 0) { S.hp = 0; paintHUD(); endGame(false); break; }
         paintHUD();
