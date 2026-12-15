@@ -854,7 +854,7 @@ function spawnEnemy(isBoss) {
   }
   /* boss */
   bossRig.group.visible = true;
-  bossRig.group.position.set(0, 0, -AR * 0.85);
+  bossRig.group.position.set(AR * 0.52, 0, -AR * 0.72);
   bossRig.group.rotation.y = 0;
   const e = {
     pos: bossRig.group.position.clone(),
@@ -864,7 +864,7 @@ function spawnEnemy(isBoss) {
   S.bossAlive = true; S.bossHp = e.hp; S.bossHpMax = e.hpMax;
   boss = e;
   el('bossWrap').classList.add('on');
-  for (let i = 0; i < 22; i++) emit(0, 0.3, -AR * 0.85, { color: [0.9, 0.5, 0.3], speed: 2.4, life: 0.9, size: 0.2, grav: -2 });
+  for (let i = 0; i < 22; i++) emit(AR * 0.52, 0.3, -AR * 0.72, { color: [0.9, 0.5, 0.3], speed: 2.4, life: 0.9, size: 0.2, grav: -2 });
   return true;
 }
 
