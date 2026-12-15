@@ -742,7 +742,7 @@ function buildHeroRig() {
   sword.add(mk(box(H * 0.03, H * 0.055, H * 0.03), trimMat, 0, -H * 0.02, 0));
   sword.add(mk(box(H * 0.105, H * 0.02, H * 0.032), trimMat, 0, -H * 0.05, 0));
   sword.add(mk(box(H * 0.048, H * 0.34, H * 0.013), bladeMat, 0, -H * 0.235, 0));
-  sword.rotation.x = -0.22; sword.rotation.z = -0.30; sword.scale.setScalar(1.25);
+  sword.rotation.x = -0.10; sword.rotation.z = -0.58; sword.scale.setScalar(1.30);
 
   const thighL = new THREE.Group(); thighL.position.set(H * 0.085, 0, 0); root.add(thighL);
   thighL.add(mk(box(H * 0.088, thighLen, H * 0.092), bodyMat, 0, -thighLen * 0.5, 0));
@@ -1150,7 +1150,7 @@ function resetWorld() {
   el('bossWrap').classList.remove('on');
   S.alive = 0; S.bossAlive = false; S.kills = 0; S.score = 0; S.combo = 0; S.comboT = 0;
   S.hp = S.hpMax; S.wave = 0; S.toSpawn = 0; S.spawnT = 0; S.over = false; S.waveEnd = false;
-  hero.pos.set(0, 0, 3.4); hero.facing = Math.PI; hero.cd = 0; hero.atk = 0; hero.speed = 0;
+  hero.pos.set(-3.5, 0, 3.4); hero.facing = Math.PI; hero.cd = 0; hero.atk = 0; hero.speed = 0;
   hero.rig.group.position.copy(hero.pos);
   hero.rig.group.rotation.y = hero.facing;
   el('comboChip').classList.remove('on');
@@ -1405,7 +1405,7 @@ function updateCamera(dt) {
   const sx = (Math.random() - 0.5) * shake;
   const sy = (Math.random() - 0.5) * shake;
   shake *= Math.pow(0.02, dt);
-  camera.position.set(camLook.x * 0.9 + 3.2 + sx, 15.7 + sy, 24.1 + camLook.z * 0.55);
+  camera.position.set(camLook.x * 0.9 + 1.0 + sx, 15.7 + sy, 24.1 + camLook.z * 0.55);
   camera.lookAt(camLook.x, 1.5, camLook.z);
 }
 
