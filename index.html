@@ -1398,7 +1398,7 @@ window.addEventListener('orientationchange', () => setTimeout(onResize, 200));
 paintHUD();
 tick();
 
-window.__g = { S: S, get hero(){ return hero; }, pool: pool, get boss(){ return boss; }, camera: camera, scene: scene, THREE: THREE, input: input, attack: attack, startGame: startGame };
+window.__g = { S: S, get hero(){ return hero; }, pool: pool, get boss(){ return boss; }, camera: camera, scene: scene, THREE: THREE, input: input, attack: attack, startGame: startGame, endGame: endGame };
 
 buildScene().then(() => {
   console.log('LOADMS', Math.round(performance.now()));
