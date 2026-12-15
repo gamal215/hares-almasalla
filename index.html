@@ -183,10 +183,10 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 el('scene').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x7d4038, 0.017);
+scene.fog = new THREE.FogExp2(0x8a4f3e, 0.012);
 
 const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 260);
-camera.position.set(0, 9.2, 13.6);
+camera.position.set(0, 11.8, 14.6);
 
 /* ============ sky ============ */
 const sunDir = new THREE.Vector3(-0.52, 0.1, -0.85).normalize();
@@ -248,7 +248,7 @@ function sandTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');
-  g.fillStyle = '#c98a4d';
+  g.fillStyle = '#d7a468';
   g.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 5200; i++) {
     const x = Math.random() * 128, y = Math.random() * 128;
@@ -596,7 +596,7 @@ function noiseHit(dur, gain, freq) {
 const world = new THREE.Group();
 scene.add(world);
 
-const sandMat = new THREE.MeshStandardMaterial({ color: 0xd9a061, roughness: 1, metalness: 0, map: sandTexture() });
+const sandMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, map: sandTexture() });
 const sand = new THREE.Mesh(new THREE.CircleGeometry(46, 48), sandMat);
 sand.rotation.x = -Math.PI / 2;
 sand.receiveShadow = true;
@@ -680,7 +680,7 @@ async function buildScene() {
   {
     const box = new THREE.Box3().setFromObject(gRing);
     const size = box.getSize(new THREE.Vector3());
-    const k = (AR * 2.22) / Math.max(size.x, size.z, 0.001);
+    const k = (AR * 2.02) / Math.max(size.x, size.z, 0.001);
     gRing.scale.setScalar(k);
     gRing.position.y = 0.015;
     world.add(gRing);
@@ -703,13 +703,13 @@ async function buildScene() {
   obeliskGroup.userData.glow = ringGlow;
 
   const beam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.35, 1.05, 10, 10, 1, true),
+    new THREE.CylinderGeometry(0.26, 0.7, 8, 10, 1, true),
     new THREE.MeshBasicMaterial({
-      color: 0xffc06a, transparent: true, opacity: 0.10, side: THREE.DoubleSide,
+      color: 0xffc06a, transparent: true, opacity: 0.06, side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false
     })
   );
-  beam.position.y = 5.4;
+  beam.position.y = 4.6;
   obeliskGroup.add(beam);
   obeliskGroup.userData.beam = beam;
 
@@ -1260,8 +1260,8 @@ function updateCamera(dt) {
   const sx = (Math.random() - 0.5) * shake;
   const sy = (Math.random() - 0.5) * shake;
   shake *= Math.pow(0.02, dt);
-  camera.position.set(camLook.x * 0.9 + sx, 8.9 + sy, 12.9 + camLook.z * 0.55);
-  camera.lookAt(camLook.x, 1.55, camLook.z);
+  camera.position.set(camLook.x * 0.85 + sx, 11.8 + sy, 14.6 + camLook.z * 0.5);
+  camera.lookAt(camLook.x, 1.35, camLook.z);
 }
 
 function tick() {
