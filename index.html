@@ -1405,8 +1405,8 @@ buildScene().then(() => {
   el('loading').classList.add('hide');
   el('start').classList.remove('hide');
   S.phase = 'menu';
-  if (QP.get('win')) { startGame(); setTimeout(() => endGame(true), 1500); }
-  if (QP.get('lose')) { startGame(); setTimeout(() => endGame(false), 1500); }
+  if (QP.has('win')) { startGame(); setTimeout(() => endGame(true), 1500); }
+  if (QP.has('lose')) { startGame(); setTimeout(() => endGame(false), 1500); }
   el('bestScore').textContent = localStorage.getItem('hares_best') || 0;
 }).catch((err) => {
   el('loadTxt').textContent = 'المجسمات مش راضية تحمّل. اتأكد من النت وجرّب تحديث الصفحة.';
