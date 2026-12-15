@@ -843,7 +843,7 @@ async function buildScene() {
   /* --- boss --- */
   const bossRigTmp = makeHumanoid(ghoulMesh, { armDown: 0.75 });
   const bm = bossRigTmp.group.children.find((c) => c.isSkinnedMesh);
-  if (bm) bm.material = tintMaterial(bm, new THREE.Color(0.30, 0.11, 0.13), 0x4a0008);
+  if (bm) bm.material = tintMaterial(bm, new THREE.Color(0.20, 0.06, 0.08), 0x3a0006);
   bossRigTmp.group.scale.setScalar(2.35);
   bossRigTmp.group.visible = false;
   world.add(bossRigTmp.group);
@@ -854,7 +854,7 @@ async function buildScene() {
   for (let i = 0; i < 5; i++) {
     const sp = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.6, 4), spikeMat);
     const a = (i / 5) * Math.PI * 2;
-    sp.position.set(Math.cos(a) * 0.42, 2.55, Math.sin(a) * 0.42);
+    sp.position.set(Math.cos(a) * 0.34, 1.85, Math.sin(a) * 0.34);
     sp.rotation.z = Math.cos(a) * 0.35;
     sp.rotation.x = Math.sin(a) * 0.35;
     bossRig.group.add(sp);
