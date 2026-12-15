@@ -1092,9 +1092,12 @@ function resetWorld() {
   paintHUD();
 }
 
+const QP = new URLSearchParams(location.search);
 function startGame() {
   initAudio();
   resetWorld();
+  const j = parseInt(QP.get('jump') || '0', 10);
+  if (j > 0) S.wave = Math.min(4, j - 1);
   el('start').classList.add('hide');
   el('end').classList.add('hide');
   el('attack').style.display = 'flex';
@@ -1397,9 +1400,12 @@ tick();
 window.__g = { S: S, get hero(){ return hero; }, pool: pool, get boss(){ return boss; }, camera: camera, scene: scene };
 
 buildScene().then(() => {
+  console.log('LOADMS', Math.round(performance.now()));
   el('loading').classList.add('hide');
   el('start').classList.remove('hide');
   S.phase = 'menu';
+  if (QP.get('win')) { startGame(); setTimeout(() => endGame(true), 1500); }
+  if (QP.get('lose')) { startGame(); setTimeout(() => endGame(false), 1500); }
   el('bestScore').textContent = localStorage.getItem('hares_best') || 0;
 }).catch((err) => {
   el('loadTxt').textContent = 'المجسمات مش راضية تحمّل. اتأكد من النت وجرّب تحديث الصفحة.';
