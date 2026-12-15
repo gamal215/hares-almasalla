@@ -640,7 +640,7 @@ function biggestMesh(root) {
 }
 
 const models = {};
-const loadState = { done: 0, total: 4 };
+const loadState = { done: 0, total: 2 };
 function bumpLoad(name) {
   loadState.done++;
   const pct = Math.round((loadState.done / loadState.total) * 100);
@@ -666,61 +666,54 @@ function tintMaterial(mesh, color, emissive) {
 }
 
 async function buildScene() {
-  const [gHero, gGhoul, gOb, gRing] = await Promise.all([
+  const [gHero, gGhoul] = await Promise.all([
     loadGLB('./assets/models/hero.glb').then((g) => { bumpLoad(); return g; }),
-    loadGLB('./assets/models/ghoul.glb').then((g) => { bumpLoad(); return g; }),
-    loadGLB('./assets/models/obelisk.glb').then((g) => { bumpLoad(); return g; }),
-    loadGLB('./assets/models/ground.glb').then((g) => { bumpLoad(); return g; })
+    loadGLB('./assets/models/ghoul.glb').then((g) => { bumpLoad(); return g; })
   ]);
 
-  /* --- ring / arena floor --- */
-  normalize(gRing, 3.0);
-  bake(gRing);
-  prepMaterials(gRing, { cast: false, receive: true });
+  /* --- arena rim (procedural) --- */
   {
-    const box = new THREE.Box3().setFromObject(gRing);
-    const size = box.getSize(new THREE.Vector3());
-    const k = (AR * 1.78) / Math.max(size.x, size.z, 0.001);
-    gRing.scale.setScalar(k);
-    gRing.position.y = 0.015;
-    world.add(gRing);
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0x9c7550, roughness: 0.95, flatShading: true });
+    const N = 26;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const h = 0.55 + Math.random() * 0.5;
+      const w = 0.85 + Math.random() * 0.35;
+      const st = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.7), rimMat);
+      const r = AR * 1.03;
+      st.position.set(Math.cos(a) * r, h * 0.5, Math.sin(a) * r);
+      st.rotation.y = -a + Math.PI / 2;
+      st.rotation.z = (Math.random() - 0.5) * 0.12;
+      st.castShadow = true; st.receiveShadow = true;
+      world.add(st);
+    }
   }
 
-  /* --- obelisk --- */
-  normalize(gOb, 4.35);
-  bake(gOb);
-  prepMaterials(gOb, { cast: true, receive: true });
+  /* --- obelisk (procedural) --- */
   {
-    const b = new THREE.Box3().setFromObject(gOb);
-    const h = Math.max(0.001, b.max.y - b.min.y);
-    const f = 4.35 / h;
-    gOb.scale.multiplyScalar(f);
-    gOb.position.y = -b.min.y * f;
-    const b2 = new THREE.Box3().setFromObject(gOb);
-    document.title = 'obelisk h=' + (b2.max.y - b2.min.y).toFixed(2);
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd0a877, roughness: 0.92, flatShading: true });
+    const stoneMat2 = new THREE.MeshStandardMaterial({ color: 0xb08a5c, roughness: 0.95, flatShading: true });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.34, 2.3), stoneMat2);
+    base.position.y = 0.17;
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.5, 1.45), stoneMat);
+    plinth.position.y = 0.58;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.72, 3.5, 4), stoneMat);
+    shaft.position.y = 2.55;
+    shaft.rotation.y = Math.PI / 4;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.8, 4),
+      new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xb06a10, emissiveIntensity: 1.1, roughness: 0.35, flatShading: true }));
+    cap.position.y = 4.7;
+    cap.rotation.y = Math.PI / 4;
+    for (const m of [base, plinth, shaft, cap]) { m.castShadow = true; m.receiveShadow = true; obeliskGroup.add(m); }
+    const bandMat = new THREE.MeshBasicMaterial({ color: 0xffb257, transparent: true, opacity: 0.85, fog: false });
+    for (let i = 0; i < 4; i++) {
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.62 - i * 0.03, 0.05, 0.62 - i * 0.03), bandMat);
+      band.position.y = 1.35 + i * 0.85;
+      band.rotation.y = Math.PI / 4;
+      obeliskGroup.add(band);
+    }
+    obeliskReady = true;
   }
-  obeliskGroup.add(gOb);
-  obeliskReady = true;
-
-  const ringGlow = new THREE.Mesh(
-    new THREE.TorusGeometry(1.15, 0.055, 6, 34),
-    new THREE.MeshBasicMaterial({ color: 0xffb257, transparent: true, opacity: 0.75, fog: false })
-  );
-  ringGlow.rotation.x = -Math.PI / 2;
-  ringGlow.position.y = 0.06;
-  obeliskGroup.add(ringGlow);
-  obeliskGroup.userData.glow = ringGlow;
-
-  const beam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.26, 0.7, 8, 10, 1, true),
-    new THREE.MeshBasicMaterial({
-      color: 0xffc06a, transparent: true, opacity: 0.03, side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending, depthWrite: false, fog: false
-    })
-  );
-  beam.position.y = 4.6;
-  obeliskGroup.add(beam);
-  obeliskGroup.userData.beam = beam;
 
   /* --- hero --- */
   normalize(gHero, HERO_H);
