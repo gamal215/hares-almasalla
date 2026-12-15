@@ -93,6 +93,17 @@
   #nums span{ position:absolute; font-size:15px; font-weight:800; color:#ffdca8;
     text-shadow:0 1px 6px rgba(0,0,0,.8); transform:translate(-50%,-50%); }
 
+  #arrows{ position:fixed; inset:0; z-index:7; pointer-events:none; overflow:hidden; }
+  #arrows i{ position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; opacity:0;
+    transition:opacity .18s; }
+  #arrows i:before{ content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg,rgba(255,110,70,0),rgba(255,110,70,.95));
+    clip-path:polygon(100% 50%, 0 0, 26% 50%, 0 100%);
+    filter:drop-shadow(0 0 6px rgba(255,90,50,.9)); }
+  #arrows i.boss:before{ background:linear-gradient(90deg,rgba(255,60,60,0),rgba(255,60,60,1)); }
+  #arrows i.on{ opacity:.95; animation:apulse 1.05s ease-in-out infinite; }
+  @keyframes apulse{ 0%,100%{ transform:scale(.85) } 50%{ transform:scale(1.08) } }
+
   .credit{ position:fixed; bottom:5px; right:9px; z-index:8; font-size:10.5px; opacity:.5;
     letter-spacing:.3px; pointer-events:none; }
   #waveBanner{ position:fixed; inset:0; z-index:8; display:flex; align-items:center;
@@ -135,6 +146,7 @@
 <div id="stick"><i></i></div>
 <button id="attack" aria-label="اضرب"><span>⚔</span>اضرب</button>
 <div id="nums"></div>
+<div id="arrows"></div>
 <div id="waveBanner"><span id="waveBannerTxt">الموجة 1</span></div>
 
 <div class="screen" id="loading">
@@ -661,7 +673,7 @@ function bumpLoad(name) {
 }
 
 /* ============ scene build ============ */
-const HERO_H = 3.1, GHOUL_H = 1.75, MAX_ALIVE = 4, POOL = 6;
+const HERO_H = 3.1, GHOUL_H = 1.75, MAX_ALIVE = 3, POOL = 6;
 let hero = null, boss = null, bossRig = null;
 const pool = [];
 let obeliskReady = false;
@@ -883,6 +895,52 @@ function damageNumber(x, y, z, text, color) {
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
+}
+
+const arrowLayer = el('arrows');
+const arrowEls = [];
+for (let i = 0; i < 7; i++) {
+  const a = document.createElement('i');
+  arrowLayer.appendChild(a);
+  arrowEls.push(a);
+}
+const ARROW_V = new THREE.Vector3();
+const ARROW_C = new THREE.Vector3();
+
+function updateArrows() {
+  const W = window.innerWidth, H = window.innerHeight;
+  const list = [];
+  if (S.phase === 'play') {
+    for (const slot of pool) {
+      if (slot.e && slot.e.state !== 'dead' && slot.e.state !== 'rise') list.push({ p: slot.e.pos, boss: false });
+    }
+    if (boss && boss.state !== 'dead') list.push({ p: boss.pos, boss: true });
+  }
+  let n = 0;
+  for (const item of list) {
+    if (n >= arrowEls.length) break;
+    ARROW_V.set(item.p.x, 1.0, item.p.z);
+    ARROW_C.copy(ARROW_V).applyMatrix4(camera.matrixWorldInverse);
+    const behind = ARROW_C.z > 0;
+    ARROW_V.project(camera);
+    let sx = ARROW_V.x, sy = ARROW_V.y;
+    if (behind) { sx = -sx; sy = -sy; }
+    const m = 0.86;
+    const off = behind || Math.abs(sx) > m || Math.abs(sy) > m;
+    const elA = arrowEls[n++];
+    if (!off) { elA.classList.remove('on'); continue; }
+    const k = Math.max(Math.abs(sx) / m, Math.abs(sy) / m, 0.001);
+    const ex = sx / k, ey = sy / k;
+    const px = (ex * 0.5 + 0.5) * W;
+    const py = (-ey * 0.5 + 0.5) * H;
+    const ang = Math.atan2(-ey, ex);
+    elA.style.left = px + 'px';
+    elA.style.top = py + 'px';
+    elA.style.transform = 'rotate(' + ang + 'rad)';
+    elA.classList.toggle('boss', !!item.boss);
+    elA.classList.add('on');
+  }
+  for (; n < arrowEls.length; n++) arrowEls[n].classList.remove('on');
 }
 
 let shake = 0;
@@ -1319,6 +1377,7 @@ function tick() {
 
   updateParticles(dt);
   updateCamera(dt);
+  updateArrows();
   renderer.render(scene, camera);
 }
 
