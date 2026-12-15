@@ -867,7 +867,7 @@ const WAVES = [
   { n: 5, hp: 58, speed: 1.18 },
   { n: 6, hp: 74, speed: 1.3 },
   { n: 7, hp: 90, speed: 1.4 },
-  { n: 3, hp: 95, speed: 1.75, boss: true }
+  { n: 2, hp: 95, speed: 1.75, boss: true }
 ];
 
 const S = {
@@ -923,7 +923,7 @@ function spawnEnemy(isBoss) {
   bossRig.group.rotation.y = 0;
   const e = {
     pos: bossRig.group.position.clone(),
-    hp: 620, hpMax: 620, speed: 1.05, state: 'walk', t: 0,
+    hp: 400, hpMax: 400, speed: 1.05, state: 'walk', t: 0,
     atkCd: 1.4, hit: 0, seed: 1.3, boss: true, dead: false
   };
   S.bossAlive = true; S.bossHp = e.hp; S.bossHpMax = e.hpMax;
@@ -1349,7 +1349,7 @@ function updateEnemies(dt) {
       poseHumanoid(bossRig, S.time, 0.2, 0, boss.seed);
       if (boss.atkCd <= 0) {
         boss.atkCd = 1.9;
-        S.hp -= 6;
+        S.hp -= 5;
         paintHUD();
         addShake(0.2);
         for (let i = 0; i < 12; i++) emit(0, 1.2, 0, { color: [1, 0.4, 0.25], speed: 3, life: 0.6, size: 0.18, grav: -2 });
