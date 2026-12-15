@@ -639,7 +639,7 @@ for (let i = 0; i < 9; i++) {
 }
 
 const obeliskGroup = new THREE.Group();
-obeliskGroup.scale.setScalar(0.64);
+obeliskGroup.scale.setScalar(0.5);
 world.add(obeliskGroup);
 let obeliskCore = null;
 
@@ -1398,7 +1398,7 @@ window.addEventListener('orientationchange', () => setTimeout(onResize, 200));
 paintHUD();
 tick();
 
-window.__g = { S: S, get hero(){ return hero; }, pool: pool, get boss(){ return boss; }, camera: camera, scene: scene, input: input, attack: attack, startGame: startGame };
+window.__g = { S: S, get hero(){ return hero; }, pool: pool, get boss(){ return boss; }, camera: camera, scene: scene, THREE: THREE, input: input, attack: attack, startGame: startGame };
 
 buildScene().then(() => {
   console.log('LOADMS', Math.round(performance.now()));
