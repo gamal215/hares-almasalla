@@ -20,6 +20,7 @@
   #scene canvas{ display:block; width:100%; height:100%; }
 
   /* HUD */
+  .hud.hide{ display:none; }
   .hud{ position:fixed; top:0; right:0; left:0; z-index:6; padding:9px 11px 0;
     display:flex; flex-direction:column; gap:6px; pointer-events:none; }
   .hud-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12.5px; }
@@ -113,7 +114,7 @@
 <body>
 <div id="scene"></div>
 
-<div class="hud">
+<div class="hud hide" id="hud">
   <div class="hud-row">
     <div class="chip">الموجة <b id="waveNum">1</b>/<b>5</b></div>
     <div class="chip" id="comboChip">ضربات <b id="combo">0</b></div>
@@ -176,16 +177,16 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 1.16;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 el('scene').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x5a2c33, 0.026);
+scene.fog = new THREE.FogExp2(0x7d4038, 0.017);
 
 const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 260);
-camera.position.set(0, 11.5, 13.6);
+camera.position.set(0, 9.2, 13.6);
 
 /* ============ sky ============ */
 const sunDir = new THREE.Vector3(-0.52, 0.1, -0.85).normalize();
@@ -219,9 +220,9 @@ sky.frustumCulled = false;
 scene.add(sky);
 
 /* ============ lights ============ */
-scene.add(new THREE.HemisphereLight(0xffb27a, 0x2b1a2b, 0.62));
-const sun = new THREE.DirectionalLight(0xffb066, 2.15);
-sun.position.copy(sunDir).multiplyScalar(26);
+scene.add(new THREE.HemisphereLight(0xffb98a, 0x33202e, 0.72));
+const sun = new THREE.DirectionalLight(0xffb066, 2.6);
+sun.position.set(-17, 15, -21);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
@@ -230,7 +231,7 @@ sun.shadow.camera.near = 1; sun.shadow.camera.far = 70;
 sun.shadow.bias = -0.0016;
 sun.shadow.normalBias = 0.02;
 scene.add(sun);
-const rim = new THREE.DirectionalLight(0x7a86ff, 0.55);
+const rim = new THREE.DirectionalLight(0x8f96ff, 0.7);
 rim.position.set(9, 6, 8);
 scene.add(rim);
 const obeliskLight = new THREE.PointLight(0xffa53a, 3.4, 17, 1.5);
@@ -372,7 +373,7 @@ function makeHumanoid(mesh, opts) {
       w[idx.root] = wRoot;
       w[thighI] = rem * (1 - tKnee);
       w[shinI] = rem * tKnee;
-    } else if (p.y >= shoulderY - SH && ax > shoulderX * 0.92) {
+    } else if (p.y > hipY && (ax > shoulderX * 1.30 || (ax > shoulderX * 0.92 && p.y > chestY - H * 0.07))) {
       const armI = p.x >= 0 ? idx.armL : idx.armR;
       const foreI = p.x >= 0 ? idx.foreL : idx.foreR;
       const wSpine = 1 - smoothstep(shoulderX * 0.95, shoulderX * 1.55, ax);
@@ -596,7 +597,7 @@ const world = new THREE.Group();
 scene.add(world);
 
 const sandMat = new THREE.MeshStandardMaterial({ color: 0xd9a061, roughness: 1, metalness: 0, map: sandTexture() });
-const sand = new THREE.Mesh(new THREE.CircleGeometry(70, 48), sandMat);
+const sand = new THREE.Mesh(new THREE.CircleGeometry(46, 48), sandMat);
 sand.rotation.x = -Math.PI / 2;
 sand.receiveShadow = true;
 world.add(sand);
@@ -1020,6 +1021,7 @@ function startGame() {
   el('start').classList.add('hide');
   el('end').classList.add('hide');
   el('attack').style.display = 'flex';
+  el('hud').classList.remove('hide');
   S.phase = 'play';
   nextWave();
 }
@@ -1258,8 +1260,8 @@ function updateCamera(dt) {
   const sx = (Math.random() - 0.5) * shake;
   const sy = (Math.random() - 0.5) * shake;
   shake *= Math.pow(0.02, dt);
-  camera.position.set(camLook.x * 0.9 + sx, 10.4 + sy, 12.4 + camLook.z * 0.55);
-  camera.lookAt(camLook.x, 1.15, camLook.z);
+  camera.position.set(camLook.x * 0.9 + sx, 8.9 + sy, 12.9 + camLook.z * 0.55);
+  camera.lookAt(camLook.x, 1.55, camLook.z);
 }
 
 function tick() {
@@ -1313,6 +1315,8 @@ window.addEventListener('orientationchange', () => setTimeout(onResize, 200));
 
 paintHUD();
 tick();
+
+window.__g = { S: S, get hero(){ return hero; }, pool: pool, get boss(){ return boss; }, camera: camera, scene: scene };
 
 buildScene().then(() => {
   el('loading').classList.add('hide');
