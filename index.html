@@ -849,15 +849,26 @@ async function buildScene() {
   world.add(bossRigTmp.group);
   bossRig = bossRigTmp;
 
-  /* spikes crown for the boss */
+  /* spikes crown for the boss - parented to the skull bone so it sits on the head */
+  bossRig.group.updateMatrixWorld(true);
+  let crownParent = bossRig.group, crownY = 0.885;
+  if (bm && bm.skeleton && bm.skeleton.bones.length) {
+    const bv = new THREE.Vector3();
+    let top = null, ty = -1e9;
+    for (const bn of bm.skeleton.bones) {
+      bn.getWorldPosition(bv);
+      if (bv.y > ty) { ty = bv.y; top = bn; }
+    }
+    if (top) { crownParent = top; crownY = 0.20; }
+  }
   const spikeMat = new THREE.MeshStandardMaterial({ color: 0x2a1414, roughness: 0.85, flatShading: true });
   for (let i = 0; i < 5; i++) {
-    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.6, 4), spikeMat);
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.5, 4), spikeMat);
     const a = (i / 5) * Math.PI * 2;
-    sp.position.set(Math.cos(a) * 0.34, 1.85, Math.sin(a) * 0.34);
-    sp.rotation.z = Math.cos(a) * 0.35;
-    sp.rotation.x = Math.sin(a) * 0.35;
-    bossRig.group.add(sp);
+    sp.position.set(Math.cos(a) * 0.13, crownY, Math.sin(a) * 0.13);
+    sp.rotation.z = Math.cos(a) * 0.3;
+    sp.rotation.x = Math.sin(a) * 0.3;
+    crownParent.add(sp);
   }
 }
 
